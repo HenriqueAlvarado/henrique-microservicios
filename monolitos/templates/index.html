@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sistema Monolítico</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        button { background: #667eea; color: white; padding: 10px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; }
+        input, textarea, select { width: 100%; padding: 8px; margin: 5px 0; }
+        .data-item { background: #f0f0f0; margin: 10px 0; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📦 Sistema Monolítico</h1>
+        <div>
+            <h2>Crear Usuario</h2>
+            <input type="text" id="nombre" placeholder="Nombre">
+            <input type="email" id="email" placeholder="Email">
+            <button onclick="crearUsuario()">Crear</button>
+        </div>
+        <div id="usuarios"></div>
+    </div>
+    <script>
+        async function crearUsuario() {
+            const nombre = document.getElementById('nombre').value;
+            const email = document.getElementById('email').value;
+            const response = await fetch('/api/usuarios', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({nombre, email})
+            });
+            const result = await response.json();
+            if(result.success) {
+                alert('Usuario creado');
+                location.reload();
+            }
+        }
+        async function cargarUsuarios() {
+            const response = await fetch('/api/usuarios');
+            const usuarios = await response.json();
+            const div = document.getElementById('usuarios');
+            div.innerHTML = '<h2>Usuarios</h2>' + usuarios.map(u => `<div class="data-item">${u.nombre} - ${u.email}</div>`).join('');
+        }
+        cargarUsuarios();
+    </script>
+</body>
+</html>

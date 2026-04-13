@@ -1,0 +1,35 @@
+services:
+  servicio_a:
+    build: ./servicio_a
+    container_name: servicio_a
+    ports:
+      - "5000:5000"
+    environment:
+      - DB_HOST=db-actividad.cjbbd4mntf9v.us-east-1.rds.amazonaws.com
+      - DB_USER=admin
+      - DB_PASSWORD=hola12345
+      - DB_NAME=microservicios_db
+      - SERVICIO_B_URL=http://servicio_b:5001/procesar
+    networks:
+      - internal_network
+    depends_on:
+      - servicio_b
+    restart: unless-stopped
+
+  servicio_b:
+    build: ./servicio_b
+    container_name: servicio_b
+    environment:
+      - DB_HOST=db-actividad.cjbbd4mntf9v.us-east-1.rds.amazonaws.com
+      - DB_USER=admin
+      - DB_PASSWORD=hola12345
+      - DB_NAME=microservicios_db
+    networks:
+      - internal_network
+    restart: unless-stopped
+    expose:
+      - "5001"
+
+networks:
+  internal_network:
+    driver: bridge
